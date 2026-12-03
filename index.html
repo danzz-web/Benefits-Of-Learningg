@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tree of Knowledge – The Benefits of Learning Game</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f8ef;--card:#fff;--tx:#1f2d1f;--mut:#5d6b5d;--pri:#3f8f4a;--ok:#2e7d32;--okbg:#e3f4e4;--no:#b3261e;--nobg:#fbe7e5;--bd:#d5e2cf;--sec:#e9f0e4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a12;--card:#1c271c;--tx:#e8f0e6;--mut:#9fb09c;--pri:#6cc077;--ok:#8fd694;--okbg:#1f3a22;--no:#f2a29c;--nobg:#3d1f1d;--bd:#2f402e;--sec:#263326}}
+:root[data-theme="dark"]{--bg:#121a12;--card:#1c271c;--tx:#e8f0e6;--mut:#9fb09c;--pri:#6cc077;--ok:#8fd694;--okbg:#1f3a22;--no:#f2a29c;--nobg:#3d1f1d;--bd:#2f402e;--sec:#263326}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#back{background:var(--sec);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+h1{font-size:1.5rem;margin:4px 0;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
+.tree{font-size:60px;text-align:center;line-height:1.1;transition:transform .3s}
+.tree.pop{transform:scale(1.25)}
+.stage{text-align:center;color:var(--mut);font-size:.9rem;margin-top:4px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:12px 0 4px}
+.bar>i{display:block;height:100%;width:0;background:var(--pri);transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut)}
+.q{font-size:1.1rem;font-weight:600;margin:0 0 12px}
+.sc{color:var(--pri);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+button.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;cursor:pointer}
+button.opt:hover:not(:disabled){border-color:var(--pri)}
+button.opt.ok{background:var(--okbg);border-color:var(--ok)}
+button.opt.no{background:var(--nobg);border-color:var(--no)}
+button.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:12px 14px;margin-top:6px;font-size:.95rem}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+button.main{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px;width:100%}
+button.main.alt{background:var(--sec);color:var(--tx);border:1px solid var(--bd)}
+button.main.tap{font-size:1.4rem;padding:22px;user-select:none;touch-action:manipulation}
+.center{text-align:center}
+ul.ben{padding-left:20px;margin:8px 0}
+ul.ben li{margin-bottom:6px}
+.big{font-size:2.2rem;font-weight:800;color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.cell{aspect-ratio:1;font-size:2rem;border-radius:14px;border:1.5px solid var(--bd);background:var(--sec);cursor:pointer;color:var(--tx)}
+.cell:disabled{opacity:.5;cursor:default}
+.flash{font-size:4rem;text-align:center;min-height:84px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button id="back" aria-label="Back">← Back</button><span id="hearts" class="hidden"></span></div>
+  <h1>🌳 Tree of Knowledge</h1>
+  <p class="sub">Answer challenges, beat obstacles, and grow your tree!</p>
+  <div class="card hidden" id="hud">
+    <div class="tree" id="tree">🌱</div>
+    <div class="stage" id="stage">Seed</div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="meta"><span id="pn"></span><span id="ps"></span></div>
+  </div>
+  <div id="main"></div>
+</div>
+<script>
+var Q=[
+{s:"Mindset",q:"You failed an important exam. What do you do?",o:[["Give up. I’m just not talented.",0],["Find out what went wrong and try a new strategy.",1],["Blame the exam for being too hard.",0]],
+ e:"The brain changes with practice (neuroplasticity). Learning from failure keeps your abilities growing.",b:"Learning builds a growth mindset: failure becomes material to learn from."},
+{s:"Habits",q:"Which study method works best for long-term memory?",o:[["Study 20 minutes every day.",1],["Cram all night before the exam.",0],["Read once, very carefully.",0]],
+ e:"Spaced repetition moves information into long-term memory. A little every day beats cramming.",b:"Regular study makes memories last longer and lowers stress."},
+{s:"Something New",q:"Your friend is learning a foreign language from scratch. What’s the benefit?",o:[["Just to look cool.",0],["It trains the brain, opens job opportunities, and brings friends from other cultures.",1],["None, it’s a waste of time.",0]],
+ e:"Learning a new language trains memory and focus, and opens access to new jobs, knowledge, and friendships.",b:"Learning new things opens career opportunities and widens your social circle."},
+{s:"Courage",q:"Your teacher explains something and you don’t understand it yet. What do you do?",o:[["Pretend to understand so I won’t be embarrassed.",0],["Stay quiet and hope I get it later.",0],["Ask questions until I truly understand.",1]],
+ e:"Asking questions is active learning. Curiosity deepens understanding and often helps classmates who are confused too.",b:"Learning builds curiosity and the courage to ask questions."},
+{s:"Study Technique",q:"What’s the best way to check that you truly understand a topic?",o:[["Explain it to someone else in your own words.",1],["Highlight the whole book.",0],["Reread your notes many times without trying to recall.",0]],
+ e:"Teaching it back (the Feynman technique) forces your brain to reorganize concepts. What’s hard to explain shows what you still need to learn.",b:"Learning organizes your thinking and helps you explain ideas clearly."},
+{s:"Health",q:"You feel tired and burned out after hours of studying. What’s the best move?",o:[["Stay up all night to finish everything.",0],["Quit studying forever.",0],["Rest, sleep well, then continue tomorrow.",1]],
+ e:"Sleep helps the brain store and organize memories. Enough rest makes studying faster and more efficient.",b:"Healthy learning (with enough rest) protects focus and mental health."},
+{s:"The Future",q:"Technology changes fast and many jobs are shifting. What’s the best strategy?",o:[["Rely on what I learned years ago.",0],["Keep learning relevant new skills.",1],["Hope the changes stop.",0]],
+ e:"People who keep learning adapt more easily and have more career options.",b:"Learning keeps you adaptable and ready for a changing world."},
+{s:"Lifelong Learning",q:"After you graduate, is learning finished?",o:[["Not at all. Learning lasts a lifetime.",1],["Yes, my job here is done.",0],["I only learn when I’m forced to.",0]],
+ e:"Lifelong learning keeps the brain active and helps us keep contributing to others.",b:"Lifelong learning keeps your mind sharp and your life more meaningful."},
+{s:"Confidence",q:"You finally master a skill that was hard at first. What usually happens?",o:[["Your confidence grows because you’ve proven you can do it.",1],["You feel you never need to learn again.",0],["Nothing changes at all.",0]],
+ e:"Every small win proves that effort pays off, so you dare to take on the next challenge.",b:"Learning builds confidence through real achievements."},
+{s:"Learning Together",q:"You’re invited to a study group with friends who see things differently. What’s the benefit?",o:[["None, it’s always better to study alone.",0],["You complement each other and see new perspectives.",1],["You can just copy a friend’s answers.",0]],
+ e:"Discussion reveals gaps in your understanding and teaches teamwork, a skill valued everywhere.",b:"Studying together builds teamwork and opens new perspectives."},
+{s:"Reading",q:"What’s the benefit of reading books every day?",o:[["Bigger vocabulary, stronger focus, and more empathy.",1],["It only tires your eyes.",0],["It’s only useful for writers.",0]],
+ e:"Reading trains concentration, enriches how you think, and helps you understand others’ feelings through stories.",b:"Reading enriches vocabulary, focus, and empathy."},
+{s:"Purpose",q:"What is the most meaningful purpose of learning?",o:[["Only chasing the highest grades.",0],["Understanding the world, solving problems, and helping others.",1],["Only to make my parents happy.",0]],
+ e:"Grades matter, but knowledge used to solve problems and help others gives learning deeper meaning.",b:"Learning gives you the power to solve problems and help others."}
+];
+var OB=[
+{k:"tap",n:"⛰️ Laziness Mountain",s:"Laziness blocks your way! Tap the button as fast as you can: 22 taps in 6 seconds to climb.",l:"Small efforts repeated over and over carry us to the summit. In learning, consistency beats a burst of motivation.",b:"Learning builds perseverance and discipline."},
+{k:"dis",n:"🌪️ Distraction Storm",s:"Notifications and entertainment are swarming! Tap the distractions (📱🎮📺🔔) to clear them, but don’t touch the book 📚. Clear 8 distractions in 15 seconds, with at most 2 mistakes.",l:"Focus is a muscle you can train. Clearing distractions makes learning faster and deeper.",b:"Learning builds focus and self-control."},
+{k:"mem",n:"🌉 Memory Bridge",s:"Memorize the sequence of 4 symbols that appear, then tap the same order to cross the bridge.",l:"Learning trains working memory. The more you practice, the better your brain stores and recalls information.",b:"Learning strengthens memory and recall."}
+];
+var STAGES=[["🌱","Seed"],["🌿","Sprout"],["🪴","Young plant"],["🌳","Leafy tree"],["🌳🍎","Fruit-bearing tree"]];
+var steps=[],si=0,score=0,hearts=5,got=[],screen="menu",timers=[];
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function clr(){timers.forEach(function(t){clearInterval(t);clearTimeout(t)});timers=[]}
+function T(f,ms){var t=setTimeout(f,ms);timers.push(t);return t}
+function I(f,ms){var t=setInterval(f,ms);timers.push(t);return t}
+function hud(show){$("hud").classList.toggle("hidden",!show);$("hearts").classList.toggle("hidden",!show)}
+function upd(pop){
+  var st=score>=15?4:score>=11?3:score>=7?2:score>=3?1:0;
+  var t=$("tree");t.textContent=STAGES[st][0];$("stage").textContent=STAGES[st][1];
+  if(pop){t.classList.add("pop");setTimeout(function(){t.classList.remove("pop")},300)}
+  $("fill").style.width=(si/steps.length*100)+"%";
+  $("pn").textContent="Stage "+Math.min(si+1,steps.length)+"/"+steps.length;
+  $("ps").textContent="⭐ "+score+" pts";
+  $("hearts").textContent=Array(hearts+1).join("❤️")+Array(6-hearts).join("🖤");
+}
+function menu(){
+  clr();screen="menu";hud(false);$("back").textContent="← Back";
+  $("main").innerHTML='<div class="card center"><div class="tree">🌱</div><p class="q">Ready to grow your Tree of Knowledge?</p><p style="color:var(--mut);margin:0">12 knowledge challenges and 3 exciting obstacles await. You have 5 lives ❤️. A wrong answer or a failed obstacle costs 1 life.</p><button class="main" id="go">▶ Start Game</button><button class="main alt" id="no">Never mind, go back</button></div>';
+  $("go").onclick=start;$("no").onclick=bye;
+}
+function bye(){
+  clr();screen="bye";hud(false);
+  $("main").innerHTML='<div class="card center"><div class="tree">👋</div><p class="q">No worries!</p><p style="color:var(--mut);margin:0">Whenever you’re ready to learn, your tree will be waiting.</p><button class="main" id="bk">Back to menu</button></div>';
+  $("bk").onclick=menu;
+}
+function start(){
+  steps=[];for(var n=0;n<Q.length;n++){steps.push({t:"q",d:Q[n]});if(n%4==3)steps.push({t:"o",d:OB[(n+1)/4-1]})}
+  si=0;score=0;hearts=5;got=[];screen="game";hud(true);$("back").textContent="← Quit";upd();step();
+}
+function step(){
+  clr();upd();var s=steps[si];if(s.t=="q")showQ(s.d);else showOb(s.d);
+}
+function next(){
+  si++;
+  if(hearts<=0)over();else if(si>=steps.length)end();else step();
+}
+$("back").onclick=function(){
+  if(screen=="menu")bye();
+  else if(screen=="game"){
+    clr();
+    $("main").innerHTML='<div class="card center"><p class="q">Quit the game?</p><p style="color:var(--mut);margin:0">Your progress will be lost.</p><button class="main" id="stay">Keep playing</button><button class="main alt" id="leave">Yes, quit</button></div>';
+    $("stay").onclick=step;$("leave").onclick=menu;
+  }else menu();
+};
+function showQ(d){
+  var m=$("main");
+  m.innerHTML='<div class="card"><div class="sc"></div><p class="q"></p><div id="opts"></div><div id="fb"></div></div>';
+  m.querySelector(".sc").textContent="Challenge · "+d.s;m.querySelector(".q").textContent=d.q;
+  var bs=[];
+  shuffle(d.o).forEach(function(o){
+    var b=document.createElement("button");b.className="opt";b.textContent=o[0];
+    b.onclick=function(){pick(b,o[1],d,bs)};b._r=o[1];bs.push(b);$("opts").appendChild(b);
+  });
+}
+function pick(btn,right,d,bs){
+  bs.forEach(function(b){b.disabled=true;if(b._r)b.classList.add("ok")});
+  if(right){score++;got.push(d.b)}else{hearts--;btn.classList.add("no")}
+  upd(right);
+  var fb=$("fb");
+  fb.innerHTML='<div class="fb '+(right?"ok":"no")+'"><b></b> <span></span></div><button class="main"></button>';
+  fb.querySelector("b").textContent=right?"✅ Correct! +1 point.":"❌ Not quite. -1 life.";
+  fb.querySelector("span").textContent=d.e;
+  var n=fb.querySelector(".main");n.textContent="Next ➜";n.onclick=next;
+}
+function showOb(d){
+  $("main").innerHTML='<div class="card center"><div class="sc">Obstacle!</div><p class="q"></p><p style="color:var(--mut)"></p><button class="main" id="st">Start obstacle ⚡</button></div>';
+  $("main").querySelector(".q").textContent=d.n;$("main").querySelector("p+p").textContent=d.s;
+  $("st").onclick=function(){({tap:runTap,dis:runDis,mem:runMem})[d.k](d)};
+}
+function obEnd(win,d){
+  clr();
+  if(win){score+=2;got.push(d.b)}else hearts--;
+  upd(win);
+  $("main").innerHTML='<div class="card center"><p class="q"></p><p style="color:var(--mut)"></p><button class="main" id="nx">Next ➜</button></div>';
+  $("main").querySelector(".q").textContent=win?"🎉 Obstacle cleared! +2 points":"💥 Obstacle failed. -1 life.";
+  $("main").querySelector("p+p").textContent=d.l;
+  $("nx").onclick=next;
+}
+function runTap(d){
+  var n=0,goal=22,ms=6000,t0=0;
+  $("main").innerHTML='<div class="card"><div class="sc"></div><div class="bar"><i id="ob"></i></div><div class="meta"><span id="tc">0/22</span><span id="tl">6.0 s</span></div><button class="main tap" id="tp">⛏️ Climb!</button></div>';
+  $("main").querySelector(".sc").textContent=d.n;
+  $("tp").onclick=function(){
+    if(!t0){t0=Date.now();I(function(){var left=ms-(Date.now()-t0);if(left<=0)obEnd(false,d);else $("tl").textContent=(left/1000).toFixed(1)+" s"},100)}
+    n++;$("tc").textContent=n+"/"+goal;$("ob").style.width=Math.min(100,n/goal*100)+"%";
+    if(n>=goal)obEnd(true,d);
+  };
+}
+function runDis(d){
+  var hits=0,bad=0,D=["📱","🎮","📺","🔔"];
+  $("main").innerHTML='<div class="card"><div class="sc"></div><div class="meta"><span id="dh"></span><span id="dt">15 s</span></div><div class="grid" id="gr"></div></div>';
+  $("main").querySelector(".sc").textContent=d.n;
+  var cells=[];
+  function st(){$("dh").textContent="Cleared: "+hits+"/8 · Mistakes: "+bad+"/3"}st();
+  for(var k=0;k<9;k++){(function(){
+    var c=document.createElement("button");c.className="cell";c._e="";
+    c.onclick=function(){
+      if(!c._e)return;
+      if(c._e=="📚")bad++;else hits++;
+      c._e="";c.textContent="";st();
+      if(hits>=8)obEnd(true,d);else if(bad>=3)obEnd(false,d);
+    };
+    cells.push(c);$("gr").appendChild(c);
+  })()}
+  var t0=Date.now();
+  I(function(){
+    var left=15000-(Date.now()-t0);
+    if(left<=0){obEnd(false,d);return}
+    $("dt").textContent=(left/1000).toFixed(0)+" s";
+  },250);
+  I(function(){
+    var c=cells[Math.floor(Math.random()*9)];if(c._e)return;
+    c._e=Math.random()<.75?D[Math.floor(Math.random()*4)]:"📚";c.textContent=c._e;
+    T(function(){if(c._e){c._e="";c.textContent=""}},1300);
+  },600);
+}
+function runMem(d){
+  var E=["🍎","🌟","📘","🔑","🌙","🎒"],seq=[],pos=0;
+  for(var k=0;k<4;k++)seq.push(E[Math.floor(Math.random()*6)]);
+  $("main").innerHTML='<div class="card"><div class="sc"></div><div class="flash" id="fl">👀</div><div class="meta"><span id="ms">Watch the sequence...</span></div><div class="grid" id="gr"></div></div>';
+  $("main").querySelector(".sc").textContent=d.n;
+  var bs=[];
+  E.forEach(function(e){
+    var b=document.createElement("button");b.className="cell";b.textContent=e;b.disabled=true;
+    b.onclick=function(){
+      if(e!==seq[pos]){obEnd(false,d);return}
+      pos++;$("ms").textContent="Correct: "+pos+"/4";
+      if(pos>=4)obEnd(true,d);
+    };
+    bs.push(b);$("gr").appendChild(b);
+  });
+  seq.forEach(function(e,k){
+    T(function(){$("fl").textContent=e},800+k*900);
+    T(function(){$("fl").textContent=""},800+k*900+600);
+  });
+  T(function(){$("fl").textContent="🤔";$("ms").textContent="Your turn! Tap the sequence.";bs.forEach(function(b){b.disabled=false})},800+4*900);
+}
+function list(){
+  var h="";got.forEach(function(t){var d=document.createElement("div");d.textContent=t;h+="<li>"+d.innerHTML+"</li>"});
+  return h||"<li>Try again to discover the benefits of learning!</li>";
+}
+function over(){
+  clr();screen="over";hud(false);
+  $("main").innerHTML='<div class="card center"><div class="tree">🥀</div><p class="q">Your tree has withered...</p><p style="color:var(--mut);margin:0">You’re out of lives, but failing is part of learning!</p></div><div class="card"><b>🌟 Benefits you’ve discovered:</b><ul class="ben">'+list()+'</ul></div><button class="main" id="ag">Try again 🔄</button><button class="main alt" id="mn">Back to menu</button>';
+  $("ag").onclick=start;$("mn").onclick=menu;
+}
+function end(){
+  clr();screen="end";hud(false);
+  var max=Q.length+OB.length*2;
+  var msg=score>=15?"Outstanding! You’re a true learner.":score>=10?"Great job! You understand the benefits of learning.":"Your tree is alive! Try again for a higher score.";
+  $("main").innerHTML='<div class="card center"><div class="tree">'+(score>=15?"🌳🍎":"🌳")+'</div><div class="big">'+score+' / '+max+'</div><p>'+msg+'</p><p style="color:var(--mut);margin:0">Lives left: '+hearts+' ❤️</p></div><div class="card"><b>🌟 Benefits of learning you discovered:</b><ul class="ben">'+list()+'</ul></div><button class="main" id="ag">Play again 🔄</button><button class="main alt" id="mn">Back to menu</button>';
+  $("ag").onclick=start;$("mn").onclick=menu;
+}
+menu();
+</script>
+</body>
+</html>
